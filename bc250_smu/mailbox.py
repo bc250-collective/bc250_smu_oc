@@ -28,7 +28,7 @@ class Bc250Mailbox:
         self._lock = lock or threading.Lock()
 
     def send(self, msg_id: int, arg: int = 0, arg_high: Optional[int] = None) -> int:
-        with self._lock:
+        with self._transport._transaction(), self._lock:
             self._transport.write_smu_reg(self._rsp_addr, 0)
             self._transport.write_smu_reg(self._arg_addr, arg)
             self._transport.write_smu_reg(self._arg_addr + 4, 0 if arg_high is None else arg_high)
@@ -36,11 +36,11 @@ class Bc250Mailbox:
             return self._wait_done()
 
     def read_arg(self) -> int:
-        with self._lock:
+        with self._transport._transaction(), self._lock:
             return self._transport.read_smu_reg(self._arg_addr)
 
     def read_arg_high(self) -> int:
-        with self._lock:
+        with self._transport._transaction(), self._lock:
             return self._transport.read_smu_reg(self._arg_addr + 4)
 
     def _wait_done(self) -> int:

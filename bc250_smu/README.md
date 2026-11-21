@@ -12,7 +12,7 @@ only.
   and queue-specific convenience methods.
 - Queue-specific methods are organized in mixin modules:
   `api_q0.py`, `api_q1.py`, `api_q2.py`, `api_q3.py`, `api_q4.py`.
-- `transport.py` performs raw PCI config space reads/writes.
+- `transport.py` performs PCI config space reads/writes and locks each SMN address/data pair.
 - `mailbox.py` implements mailbox command/response flow with per-queue locks.
 - `codec.py` contains simple packing helpers.
 
@@ -21,8 +21,10 @@ only.
 - Accessing SMU mailboxes can conflict with the OS driver. Queue 0 is disabled
   by default and must be explicitly enabled.
 - This library reads/writes `/sys/bus/pci/devices/0000:00:00.0/config` and requires root privileges.
-- You should avoid concurrent access from multiple processes unless you enable
-  `use_flock=True` and other coordination primitives.
+- File locking is enabled by default. Each process must open the same PCI config
+  file independently and hold its lock for each complete mailbox transaction.
+- Use `send_message` with a decoder to capture the reply while the transaction
+  lock is held. Separate `raw_send` and `raw_read` calls acquire their own locks.
 
 ## Installation
 
@@ -37,7 +39,7 @@ from bc250_smu import Bc250Smu
 ```python
 from bc250_smu import Bc250Smu
 
-smu = Bc250Smu(use_flock=True)
+smu = Bc250Smu()
 
 # Basic health check
 smu.check_test_message()

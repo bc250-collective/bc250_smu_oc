@@ -24,7 +24,7 @@ class Bc250Smu(Queue0Mixin, Queue1Mixin, Queue2Mixin, Queue3Mixin, Queue4Mixin):
         self,
         bdf: str = "0000:00:00.0",
         allow_queue0: bool = False,
-        use_flock: bool = False,
+        use_flock: bool = True,
         queue_addrs: Optional[Dict[int, Tuple[int, int, int]]] = None,
         timeout: int = 100,
     ) -> None:
@@ -65,12 +65,14 @@ class Bc250Smu(Queue0Mixin, Queue1Mixin, Queue2Mixin, Queue3Mixin, Queue4Mixin):
         check_status: bool = True,
     ) -> int:
         packed = pack(arg) if pack is not None else pack_u32(arg)
-        status = self.raw_send(queue_id, msg_id, arg=packed, arg_high=arg_high)
-        if check_status and status != Bc250Mailbox.SMU_RETURN_OK:
-            raise RuntimeError(f"smu returned status 0x{status:02X} for queue {queue_id} msg 0x{msg_id:02X}")
-        if decode is None:
-            return status
-        return decode(self.raw_read(queue_id))
+        with self._transport._transaction():
+            status = self.raw_send(queue_id, msg_id, arg=packed, arg_high=arg_high)
+            if check_status and status != Bc250Mailbox.SMU_RETURN_OK:
+                raise RuntimeError(f"smu returned status 0x{status:02X} for queue {queue_id} msg 0x{msg_id:02X}")
+            if decode is None:
+                return status
+            response = self.raw_read(queue_id)
+        return decode(response)
 
     def test_message(self, value: int) -> bool:
         """Send test message and verify the response increments the value."""

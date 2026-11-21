@@ -30,6 +30,9 @@ pip[x] install .
 
 The tools will automatically elevate privileges if required.
 
+Avoid running these tools alongside an SMU governor that locks individual PCI config accesses.
+Concurrent tools must hold the same PCI config file lock for the full mailbox transaction.
+
 ### bc250-detect
 
 <pre>usage: bc250-detect [-h] -f MHz -v mV [-t °C] [-k] [-c path]
