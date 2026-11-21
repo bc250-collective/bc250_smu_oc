@@ -46,17 +46,20 @@ options:
 
 ### bc250-apply
 
-<pre>usage: bc250-apply [-h] [-a] [-i] path
+<pre>usage: bc250-apply [-h] [-a] [-i] [-u] [path]
 
 Apply CPU overclock settings on AMD BC-250
 
 positional arguments:
-  path           configuration path
+  path             configuration path
 
 options:
-  -h, --help     show this help message and exit
-  -a, --apply    Apply overclock configuration
-  -i, --install  Install overclock configuration as service  </pre>
+  -h, --help       show this help message and exit
+  -a, --apply      Apply overclock configuration
+  -i, --install    Install overclock configuration as a systemd service
+  -u, --uninstall  Uninstall configuration</pre>
+
+To apply a saved configuration immediately, including on OpenRC, run `bc250-apply --apply overclock.conf`.
 
 ## Overclocking 
 

@@ -110,7 +110,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description = "Apply CPU overclock settings on AMD BC-250")
 
     parser.add_argument("-a", "--apply", action="store_true", help="Apply overclock configuration")
-    parser.add_argument("-i", "--install", action="store_true", help="Install overclock configuration as service")
+    parser.add_argument("-i", "--install", action="store_true", help="Install overclock configuration as a systemd service")
     parser.add_argument("-u", "--uninstall", action="store_true", help="Uninstall configuration")
     parser.add_argument("path", type=Path, nargs="?", help="configuration path")
 
@@ -122,6 +122,9 @@ def main() -> None:
 
     if args.path is None:
         parser.error("Path is required!")
+
+    if not (args.apply or args.install):
+        parser.error("Specify --apply to apply the configuration or --install to install it as a systemd service.")
 
     if args.apply:
         apply_config(args.path)
